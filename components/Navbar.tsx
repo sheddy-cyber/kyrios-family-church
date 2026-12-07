@@ -1,162 +1,130 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { useLenis } from "./SmoothScroll";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/sermons", label: "Sermons" },
-  { href: "/events", label: "Events" },
-  { href: "/visit", label: "Visit" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About", note: "Our story" },
+  { href: "/sermons", label: "Sermons", note: "Listen" },
+  { href: "/events", label: "Events", note: "What's on" },
+  { href: "/visit", label: "Visit", note: "First Sunday" },
+  { href: "/contact", label: "Contact", note: "Say hello" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  const lenis = useLenis();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
+  // Hairline under the nav once the page has scrolled.
   useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
+  // Close the sheet on navigation.
+  useEffect(() => setOpen(false), [pathname]);
+
+  // Freeze page scroll under the open sheet; close on Escape.
+  useEffect(() => {
+    if (open) {
+      lenis?.stop();
+      document.body.style.overflow = "hidden";
+      // Sheet sits flush under the nav wherever the nav currently is.
+      const bottom = navRef.current?.getBoundingClientRect().bottom ?? 72;
+      document.documentElement.style.setProperty("--sheet-top", `${Math.max(0, bottom)}px`);
+    } else {
+      lenis?.start();
+      document.body.style.overflow = "";
+    }
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, lenis]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header
-      className="site-header"
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-      }}
-    >
-      {/* Background layer for the header to avoid nested backdrop-filter bugs */}
-      <div 
-        className={scrolled ? 'glass-panel' : ''}
-        style={{
-          position: "absolute",
-          inset: 0,
-          opacity: open ? 0 : 1,
-          background: scrolled ? undefined : "transparent",
-          borderBottom: scrolled ? undefined : "1px solid transparent",
-          transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-          zIndex: 1,
-          pointerEvents: "none"
-        }}
-      />
-      
-      <div className="nav-inner" style={{ position: "relative", zIndex: 100 }}>
-        {/* ── Logo: image + full name + motto ── */}
-        <Link href="/" className="nav-logo">
-          <Image
-            src="/kyrios-logo.png"
-            alt="Kyrios Family Church"
-            width={46}
-            height={46}
-            style={{ objectFit: "contain", borderRadius: "2px", flexShrink: 0 }}
-            priority
-          />
-          <div className="nav-logo-text">
-            <span 
-              className="nav-logo-name"
-              style={{
-                background: "linear-gradient(135deg, #141210 20%, #8b1a1a 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                display: "inline-block"
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 900,
-                  letterSpacing: "0.06em",
-                }}
-              >
-                KYRIOS
-              </span>{" "}
-              <span
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 300,
-                  letterSpacing: "0.02em",
-                  fontStyle: "italic",
-                }}
-              >
-                Family Church
-              </span>
+    <>
+      <header ref={navRef} className={`nav${scrolled ? " is-scrolled" : ""}`}>
+        <div className="wrap nav-row">
+          <Link href="/" className="brand" aria-label="Kyrios Family Church, home">
+            <Image src="/kyrios-logo.png" alt="" width={838} height={592} className="brand-mark" priority />
+            <span>
+              <span className="brand-name">Kyrios Family Church</span>
+              <span className="brand-motto">…life in all its fullness</span>
             </span>
-            <span className="nav-logo-motto">…life in all its fullness</span>
+          </Link>
+
+          <nav aria-label="Main">
+            <ul className="nav-links">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} aria-current={isActive(l.href) ? "page" : undefined}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="nav-actions">
+            <Link href="/give" className="btn btn-red nav-give">
+              Give
+            </Link>
+            <button
+              type="button"
+              className="menu-btn"
+              aria-expanded={open}
+              aria-controls="site-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className="menu-btn-text">{open ? "Close" : "Menu"}</span>
+              <span className="menu-btn-lines" aria-hidden />
+            </button>
           </div>
-        </Link>
+        </div>
+      </header>
 
-        {/* ── Desktop nav: always visible on large screens ── */}
-        <nav className="nav-desktop">
-          {links.map((l) => {
-            const isActive = pathname === l.href;
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`nav-link${isActive ? " active" : ""}`}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
-          <Link href="/give" className="btn-crimson nav-give-btn">
-            Give Now
-          </Link>
+      <div id="site-menu" className={`sheet${open ? " is-open" : ""}`} aria-hidden={!open} data-lenis-prevent>
+        <nav aria-label="Mobile">
+          <ul className="sheet-links">
+            {[{ href: "/", label: "Home", note: "Start here" }, ...links, { href: "/give", label: "Give", note: "Build with us" }].map(
+              (l, i) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    tabIndex={open ? 0 : -1}
+                    aria-current={pathname === l.href ? "page" : undefined}
+                    style={{ transitionDelay: open ? `${120 + i * 45}ms` : "0ms" }}
+                    onClick={() => setOpen(false)}
+                  >
+                    {l.label}
+                    <span>{l.note}</span>
+                  </Link>
+                </li>
+              ),
+            )}
+          </ul>
         </nav>
-
-        {/* ── Mobile controls: only visible on small screens ── */}
-        <div className="nav-mobile-controls">
-          <Link href="/give" className="btn-crimson nav-give-mobile">
-            Give
+        <div className="sheet-foot">
+          <p className="label label-sm" style={{ color: "var(--night-muted)" }}>
+            Sundays · 9:00 AM · Golf Estate, Lakowe
+          </p>
+          <Link href="/visit" className="btn btn-red btn-block" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+            Plan your first Sunday <ArrowRight size={16} />
           </Link>
-          <button
-            onClick={() => setOpen(!open)}
-            className="nav-hamburger"
-            aria-label="Toggle menu"
-          >
-            {open ? <X size={28} /> : <Menu size={28} />}
-          </button>
         </div>
       </div>
-
-      {/* ── Mobile drawer ── */}
-      <div className={`nav-drawer-overlay ${open ? "open" : ""}`}>
-        <nav className="nav-drawer-inner">
-          {links.map((l, index) => {
-            const isActive = pathname === l.href;
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`nav-drawer-link${isActive ? " active" : ""}`}
-                style={{ transitionDelay: open ? `${index * 50}ms` : '0ms' }}
-                onClick={() => setOpen(false)}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
-          <Link
-            href="/give"
-            className="btn-crimson nav-drawer-btn"
-            style={{
-              transitionDelay: open ? `${links.length * 50}ms` : '0ms',
-            }}
-            onClick={() => setOpen(false)}
-          >
-            Give Now
-          </Link>
-        </nav>
-      </div>
-    </header>
+    </>
   );
 }

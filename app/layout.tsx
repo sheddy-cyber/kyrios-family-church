@@ -1,8 +1,18 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Archivo, EB_Garamond } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import SmoothScroll from '@/components/SmoothScroll'
+import WhatsAppButton from '@/components/WhatsAppButton'
+
+const serif = EB_Garamond({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' })
+const sans = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-sans', display: 'swap' })
+
+export const viewport: Viewport = {
+  themeColor: '#f3eee4',
+}
 
 const BASE_URL = 'https://kyriosfamilychurch.org'
 
@@ -56,8 +66,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
+        {/* Lets CSS hide scroll-reveal content only when JS is available to reveal it */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         {/* Local Business structured data — helps Google show church info in search */}
         <script
           type="application/ld+json"
@@ -99,10 +111,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <AnnouncementBanner />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <SmoothScroll>
+          <a href="#main" className="skip-link">Skip to content</a>
+          <AnnouncementBanner />
+          <Navbar />
+          <main id="main">{children}</main>
+          <Footer />
+          <WhatsAppButton />
+        </SmoothScroll>
       </body>
     </html>
   )

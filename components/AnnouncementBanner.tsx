@@ -1,38 +1,16 @@
-'use client'
+import Link from "next/link";
+
+/** One notice at a time, like the slip tucked into a bulletin. */
 export default function AnnouncementBanner() {
-  const items = [
-    'Sunday Service — 9:00 AM · Golf Estate, Lakowe',
-    '✦',
-    'Easter Conference — April 3, 4 & 5',
-    '✦',
-    'New Land Acquired — Help Us Build · Give Today',
-    '✦',
-    'Sunday Service — 9:00 AM · Golf Estate, Lakowe',
-    '✦',
-    'Easter Conference — April 3, 4 & 5',
-    '✦',
-    'New Land Acquired — Help Us Build · Give Today',
-    '✦',
-  ]
   return (
-    <div style={{ background: '#141210', height: '32px', overflow: 'hidden' }}>
-      <div className="ticker-inner" style={{ height: '100%', alignItems: 'center', gap: '40px' }}>
-        {items.map((item, i) => (
-          <span
-            key={i}
-            style={{
-              fontSize: '11px',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: item === '✦' ? '#e05555' : '#7c756d',
-              fontFamily: 'var(--font-body)',
-              flexShrink: 0,
-            }}
-          >
-            {item}
-          </span>
-        ))}
-      </div>
+    <div className="notice" role="region" aria-label="Announcement">
+      <Link href="/give">
+        <strong>Building fund</strong>
+        <span>
+          We have land in Lakowe<span className="notice-long"> — now we build a home for the family</span>.
+        </span>
+        <span className="notice-cta">Help us build</span>
+      </Link>
     </div>
-  )
+  );
 }
