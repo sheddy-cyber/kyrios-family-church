@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Shared header for inner pages: a running crumb, a large Garamond title, a short lede.
+ * Shared header for inner pages: a running crumb, a large serif title, a short lede.
  * With an image it becomes a dark photographic hero, like the homepage.
  */
 export default function PageHeader({ crumb, title, lede, children, image }: Props) {

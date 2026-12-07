@@ -20,11 +20,12 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     const instance = new Lenis({
       autoRaf: true,
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      // Frame-by-frame easing toward the target. 0.14 keeps the glide but
+      // tracks the wheel closely, so scrolling never feels like it lags.
+      lerp: 0.14,
       // In-page links (#our-ministers etc.) glide instead of jumping,
       // stopping below the sticky header.
-      anchors: { offset: -88 },
+      anchors: { offset: -88, duration: 0.8 },
       // Let native scrolling run inside anything marked data-lenis-prevent
       // (filter strips, menus, iframes).
       prevent: (node) => node.closest?.("[data-lenis-prevent]") != null,

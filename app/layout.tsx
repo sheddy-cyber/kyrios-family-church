@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo, EB_Garamond } from 'next/font/google'
+import { Archivo, Instrument_Serif } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -7,7 +7,7 @@ import AnnouncementBanner from '@/components/AnnouncementBanner'
 import SmoothScroll from '@/components/SmoothScroll'
 import WhatsAppButton from '@/components/WhatsAppButton'
 
-const serif = EB_Garamond({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' })
+const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' })
 const sans = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-sans', display: 'swap' })
 
 export const viewport: Viewport = {
