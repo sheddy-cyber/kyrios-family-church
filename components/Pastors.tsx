@@ -2,7 +2,7 @@ import Reveal from "./Reveal";
 
 export const pastors = [
   {
-    title: "Rev.",
+    title: "Reverend",
     name: "Isaac Daniel",
     role: "Founder & Senior Pastor",
     bio: "Rev. Isaac founded Kyrios Family Church in 2019 with a burning passion to raise a people who walk in the fullness of life that Christ offers. He leads with humility, vision, and deep love for the Word.",
