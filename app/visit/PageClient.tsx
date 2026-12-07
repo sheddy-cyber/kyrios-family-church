@@ -101,12 +101,13 @@ export default function VisitPageClient() {
             <ol className="order">
               {[
                 ["Worship", "Spirit-led praise and worship that sets the tone for a real encounter with God."],
+                ["Prayer", "We bring our thanks and our requests to God together, as one family."],
                 ["The Word", "Clear, grounded, Bible-based teaching from Rev. Isaac Daniel and the pastoral team."],
                 ["Children", "Our Children's Department runs during the service: a safe, fun, faith-filled space."],
                 ["Fellowship", "After the service, we linger. Come say hello. No one leaves a stranger."],
               ].map(([item, desc], i) => (
                 <li key={item}>
-                  <span className="order-num">{["i", "ii", "iii", "iv"][i]}.</span>
+                  <span className="order-num">{["i", "ii", "iii", "iv", "v"][i]}.</span>
                   <div>
                     <span className="order-item">{item}</span>
                     <p className="order-desc" style={{ marginTop: 6 }}>

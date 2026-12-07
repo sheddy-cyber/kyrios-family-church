@@ -233,12 +233,13 @@ export default function HomePageClient() {
               <ol className="order">
                 {[
                   ["Praise & Worship", "led by the choir", "Spirit-led songs that set the tone for a real encounter with God."],
+                  ["Prayer", "together", "We bring our thanks and our requests to God as one family."],
                   ["The Word", "Bible open", "Clear, grounded teaching from Rev. Isaac Daniel and the pastoral team."],
                   ["Children’s Church", "at the same time", "A safe, fun, faith-filled space for your little ones during the service."],
                   ["Fellowship", "after the service", "We linger. That is where the real community happens. Come and say hello."],
                 ].map(([item, what, desc], i) => (
                   <li key={item}>
-                    <span className="order-num">{["i", "ii", "iii", "iv"][i]}.</span>
+                    <span className="order-num">{["i", "ii", "iii", "iv", "v"][i]}.</span>
                     <div>
                       <div className="order-line">
                         <span className="order-item">{item}</span>
